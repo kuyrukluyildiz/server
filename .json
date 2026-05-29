@@ -1,0 +1,71 @@
+{
+    "name": "Antalya_Hacamat_Drylixir_Sovereign_Flow",
+    "flow": [
+        {
+            "id": 1,
+            "module": "google-sheets:watch-rows",
+            "version": 4,
+            "parameters": {
+                "sheetId": "SPREADSHEET_ID_BURAYA",
+                "worksheetName": "Yayin_Takvimi",
+                "limit": 1
+            },
+            "mapper": {},
+            "metadata": {
+                "expect": [
+                    {"name": "konu", "type": "text", "label": "Konu"},
+                    {"name": "video_url", "type": "url", "label": "Video URL"}
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "module": "openai-gpt-3:create-chat-completion",
+            "version": 1,
+            "parameters": {
+                "model": "gpt-4",
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": "Sen bir tıp doktoru ve kadim şifa uzmanısın. Antalya Hacamat ve Drylixir markaları için; lenfatik drenaj, interstisyel sıvı temizliği ve otopaji gibi tıbbi terimleri, geleneksel şifa bilgeliğiyle sentezleyerek profesyonel Reels açıklamaları yazarsın."
+                    },
+                    {
+                        "role": "user",
+                        "content": "Konu: {{1.konu}}. Bu içerik için x100 büyüme odaklı, merak uyandıran bir açıklama yaz. Sonuna mutlaka 'Şifa Randevusu için: wa.me/905326529157' ekle. 10 adet etkileşimi yüksek hashtag koy."
+                    }
+                ]
+            },
+            "metadata": {
+                "expect": [
+                    {"name": "choices", "type": "array", "spec": {"type": "object"}}
+                ]
+            }
+        },
+        {
+            "id": 3,
+            "module": "instagram-for-business:create-reels-item",
+            "version": 1,
+            "parameters": {
+                "video_url": "{{1.video_url}}",
+                "caption": "{{2.choices[1].message.content}}",
+                "share_to_feed": true
+            }
+        },
+        {
+            "id": 4,
+            "module": "telegram-bot:send-text-message",
+            "version": 1,
+            "parameters": {
+                "chatId": "YOUR_TELEGRAM_CHAT_ID",
+                "text": "🚨 **OTONOM RAPOR: YAYIN TAMAMLANDI**\n\n🌿 **Proje:** Antalya Hacamat & Drylixir\n📈 **Protokol:** x100 Organik Büyüme\n📊 **Takipçi Hedefi:** 20.000\n📞 **Yönlendirme:** 0532 652 91 57 (WhatsApp)\n🔗 **Canlı Link:** {{3.permalink}}",
+                "parse_mode": "Markdown"
+            }
+        }
+    ],
+    "metadata": {
+        "scenario": {
+            "is_strict": true,
+            "description": "Antalya Hacamat ve Drylixir projeleri için tam otonom içerik ve randevu yönetim sistemi."
+        }
+    }
+}
